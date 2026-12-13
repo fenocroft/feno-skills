@@ -1,8 +1,8 @@
 ---
 name: release-notes-curator
-version: 0.1.0
+version: 0.1.1
 category: release
-description: Digest git commit ranges since the latest tag and synthesize verified user-facing Markdown release notes.
+description: Draft verified Git release notes.
 allowed_modes: ["readonly", "mutating"]
 required_tools: ["shell.exec", "git.history"]
 recommended_plugins: []

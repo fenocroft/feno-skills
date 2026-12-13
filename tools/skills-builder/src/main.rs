@@ -11,13 +11,16 @@ use std::{
 
 type Result<T> = std::result::Result<T, String>;
 
-const EXPECTED_OFFICIAL_SKILLS: [&str; 12] = [
+const EXPECTED_OFFICIAL_SKILLS: [&str; 15] = [
     "adr-architect",
     "ci-failure-fixer",
     "container-health-triage",
     "crash-root-cause",
     "dep-upgrade-surgeon",
     "diff-security-audit",
+    "fenocroft-playbook-author",
+    "fenocroft-plugin-author",
+    "fenocroft-skill-author",
     "flaky-test-hunter",
     "git-bisect-isolate",
     "perf-regression-bench",
@@ -415,14 +418,14 @@ mod tests {
     }
 
     #[test]
-    fn skills_builder_all_12_audit_test() {
+    fn skills_builder_official_catalog_audit_test() {
         let root = repo_root();
         let (index1, archives1) = audit_and_pack(&root, false).expect("first audit pass");
         let (index2, archives2) = audit_and_pack(&root, false).expect("second audit pass");
         let skills = index1["skills"].as_array().unwrap();
-        assert_eq!(skills.len(), 12, "must contain all 12 official starter skills");
+        assert_eq!(skills.len(), EXPECTED_OFFICIAL_SKILLS.len());
         assert_eq!(index1, index2, "index.json must be deterministic");
-        assert_eq!(archives1.len(), 12);
+        assert_eq!(archives1.len(), EXPECTED_OFFICIAL_SKILLS.len());
         for (name, bytes1) in &archives1 {
             let bytes2 = &archives2[name];
             assert_eq!(bytes1, bytes2, "archive {name} must be bit-identical across builds");

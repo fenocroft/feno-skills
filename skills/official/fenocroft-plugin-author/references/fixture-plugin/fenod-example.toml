@@ -1,0 +1,20 @@
+# Add the plugin table and merge the attachment/policy into an existing agent.
+[mcp_plugins.fixture]
+transport = "stdio"
+command = "/absolute/path/to/feno-mcp-fixture"
+env_passthrough = []
+startup_timeout_ms = 3000
+call_timeout_ms = 3000
+max_output_bytes = 4096
+
+[[agents]]
+id = "core-maintainer"
+
+[[agents.mcp]]
+plugin = "fixture"
+expose_tools = ["get_item"]
+readonly_tools = ["get_item"]
+trust_readonly_annotations = false
+
+[agents.policy]
+autonomous = ["mcp.fixture.get_item"]

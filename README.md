@@ -18,6 +18,38 @@ in your Feno config directory's `skills/` folder (`~/.config/feno/skills/` by
 default on Linux). For offline use, copy this checkout to the target machine
 and run `feno skill install ./skills/official/git-bisect-isolate` from its root.
 
+## Ask an agent to help you author a skill, playbook, or plugin
+
+Install the authoring skills you want to use, then start a new agent run:
+
+```sh
+feno skill install fenocroft-skill-author
+feno skill install fenocroft-playbook-author
+feno skill install fenocroft-plugin-author
+```
+
+Try one of these prompts:
+
+- **Skill:** “Use `fenocroft-skill-author` to write a skill that checks whether
+  our README has reproducible setup steps. Show a passing and a failing
+  fixture, then stage the skill for my review.”
+- **Playbook:** “Use `fenocroft-playbook-author` to draft a read-only routine
+  that summarizes missing docs on non-draft PRs to `main`. Verify the event
+  fields and give me a paused blueprint and dry-run fixtures.”
+- **Plugin:** “Use `fenocroft-plugin-author` to draft a stdio plugin that
+  looks up one synthetic catalog item. Include a runnable SDK test and
+  least-privilege config for me to review.”
+
+`skills.propose` stages a diff for human approval before installation.
+`routines.propose` stages a routine for the current agent and activates it
+only after a human approves. Use `feno approvals` or the operator UI to review
+requests. If the tools are unavailable, ask for a local draft. The plugin
+author returns source and config for review; deployment is an operator step.
+
+Reference examples: [skill proposal](skills/official/fenocroft-skill-author/references/readme-review.proposal.json),
+[routine proposal and dry-run guide](skills/official/fenocroft-playbook-author/references/proposal-guide.md),
+and [runnable plugin and config guide](skills/official/fenocroft-plugin-author/references/plugin-guide.md).
+
 ## Write and test a custom skill
 
 Create `./readme-check/SKILL.md`. The `name` should match the directory name:

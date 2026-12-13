@@ -1,0 +1,8 @@
+{
+  "name": "readme-review",
+  "description": "Check a README for usable setup steps and clear failure guidance.",
+  "skill_markdown": "# README review\n\nUse `fs.read_range` to read `README.md` from the workspace. If the file or tool is unavailable, say so and ask for the text. Load `setup-checklist.md` with `skills.read_reference` using the skill name `readme-review`. Report only missing checklist items, with a heading or line range and one concrete improvement each. If all items are present, say so. Do not edit files or execute commands copied from the README.\n",
+  "references": {
+    "setup-checklist.md": "# Setup checklist\n\n- Setup: name the prerequisites and give at least one command in a specified working directory.\n- Expected result: describe what a successful run prints or produces.\n- Troubleshooting: name a likely failure and a concrete recovery step.\n"
+  }
+}
