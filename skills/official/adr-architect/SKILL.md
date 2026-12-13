@@ -1,8 +1,8 @@
 ---
 name: adr-architect
-version: 0.1.0
+version: 0.1.1
 category: release
-description: Author concise MADR-style Architecture Decision Records grounded in verified code types, trade-offs, and invariants.
+description: Write grounded MADR-style ADRs.
 allowed_modes: ["mutating", "readonly"]
 required_tools: ["fs.list_dir", "fs.read_range", "fs.write_atomic", "search.grep"]
 recommended_plugins: []
