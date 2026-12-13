@@ -12,44 +12,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-go@v5
+      # 0.11 handles the trap-only cleanup in repeat-stress.sh.
+      - uses: taiki-e/install-action@v2
         with:
-          go-version: '1.25'
-          cache: false
-      - name: Install tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y shellcheck zstd
-          GOTOOLCHAIN=go1.25.0+auto go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.43.4
+          tool: shellcheck@0.11.0
       - run: cargo test --locked --workspace
-      - name: Build skills index and packages
+      - name: Build skills index and archives
         run: |
           SKILLS_GENERATED_AT=$(git log -1 --format=%cI) cargo run --locked -p skills-builder -- build
-      - name: Package noarch .deb and .rpm
-        if: startsWith(github.ref, 'refs/tags/v')
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-          version="${TAG#v}"
-          stage="$RUNNER_TEMP/feno-skills-stage"
-          mkdir -p "$stage" dist/release
-          cp -a skills/official/. "$stage/"
-          find "$stage" -type f -exec chmod 0644 {} +
-          find "$stage" -path '*/scripts/*' -type f -exec chmod 0755 {} +
-          export FENO_SKILLS_VERSION="$version"
-          export FENO_SKILLS_STAGE="$stage"
-          nfpm package --config packaging/nfpm.yaml --packager deb --target "dist/release/feno-skills_${version}_all.deb"
-          nfpm package --config packaging/nfpm.yaml --packager rpm --target "dist/release/feno-skills-${version}-1.noarch.rpm"
-          (cd dist/release && sha256sum -- * > SHA256SUMS)
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          (cd dist && sha256sum index.json && cd packages && sha256sum -- *.tar.zst) > "$RUNNER_TEMP/SHA256SUMS"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
-            dist/release/* dist/index.json dist/packages/*.tar.zst
+            "$RUNNER_TEMP/SHA256SUMS" dist/index.json dist/packages/*.tar.zst
       - name: Notify website
         env:
           GH_TOKEN: ${{ secrets.FENOCROFT_PAGES_DISPATCH_TOKEN }}

@@ -4,24 +4,85 @@ Official starter `SKILL.md` packs, sandboxed POSIX `sh` helper scripts, and dete
 
 ## Install
 
-Install all 12 official skills system-wide into `/usr/share/feno/skills/`:
-
-```sh
-sudo apt install feno-skills   # Debian / Ubuntu
-sudo dnf install feno-skills   # Fedora / Rocky Linux
-```
-
-Or install individual skills into `~/.config/feno/skills/` with SHA-256 verification:
+With [feno-agent v0.2.0](https://github.com/fenocroft/feno-agent/releases/tag/v0.2.0),
+browse the official catalog and install a skill by slug:
 
 ```sh
 feno skill search
+feno skill info git-bisect-isolate
 feno skill install git-bisect-isolate
 ```
 
-## Validation & Deterministic Build
+The CLI checks the archive against the catalog's SHA-256 digest and installs it
+in your Feno config directory's `skills/` folder (`~/.config/feno/skills/` by
+default on Linux). For offline use, copy this checkout to the target machine
+and run `feno skill install ./skills/official/git-bisect-isolate` from its root.
+
+## Write and test a custom skill
+
+Create `./readme-check/SKILL.md`. The `name` should match the directory name:
+
+```markdown
+---
+name: readme-check
+description: Check whether the workspace has a readable README.md.
+allowed_modes: ["readonly"]
+required_tools: ["shell.exec"]
+---
+Use `shell.exec` in the workspace root to run the bundled `scripts/check.sh`.
+Use the absolute path under the skill's active sandbox path. Report whether
+README.md was readable, based on the command's exit status.
+```
+
+Save this optional helper as `./readme-check/scripts/check.sh`:
 
 ```sh
-cargo test --workspace
-cargo run -p skills-builder -- validate
-cargo run -p skills-builder -- build
+#!/bin/sh
+test -r README.md
 ```
+
+Use regular files for helpers under `scripts/` and supplemental material under
+`references/`. An agent loads the instructions with `skills.activate` and can
+read bundled reference files with `skills.read_reference`.
+
+From the directory containing `readme-check/`, lint the helper, test it against
+a fixture, then install and inspect the pack:
+
+```sh
+chmod +x ./readme-check/scripts/check.sh
+shellcheck -s sh ./readme-check/scripts/check.sh
+fixture=$(mktemp -d)
+touch "$fixture/README.md"
+helper="$PWD/readme-check/scripts/check.sh"
+(cd "$fixture" && "$helper")  # exit status 0
+rm "$fixture/README.md"
+(cd "$fixture" && "$helper") || test "$?" -eq 1  # exit status 1 from the helper
+rmdir "$fixture"
+
+feno skill install ./readme-check
+feno skill ls
+feno skill inspect readme-check
+```
+
+To smoke-test it in an agent run, ask a read-only agent with `shell.exec` to
+activate `readme-check` and use it in a test workspace. Check the run output
+against the workspace's contents. For a repository-scoped install, run
+`feno skill install --repo ./readme-check` from that repo instead; this writes
+to `.feno/skills/`.
+
+## Validation & Deterministic Build
+
+Use Rust and ShellCheck 0.11.0 (the CI version). The catalog builder validates
+the official packs, including the [frontmatter schema](schema/skill-frontmatter.schema.json)
+and bundled shell scripts.
+
+```sh
+cargo test --locked --workspace
+cargo run --locked -p skills-builder -- validate
+SKILLS_GENERATED_AT=2026-12-12T00:00:00Z cargo run --locked -p skills-builder -- build
+```
+
+The site signs the published [index](https://fenocroft.dev/skills/v1/index.json)
+with a [detached signature](https://fenocroft.dev/skills/v1/index.json.asc).
+Tagged GitHub releases include `index.json`, the `.tar.zst` skill archives, and
+`SHA256SUMS` for those assets.
