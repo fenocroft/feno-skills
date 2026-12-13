@@ -1,0 +1,9 @@
+# Curated external community skill packs, strictly pinned by full 40-hex Git commit SHA.
+# Example entry:
+# [[packs]]
+# slug = "example-pack"
+# repo = "https://github.com/example/feno-skill-example.git"
+# commit = "0123456789abcdef0123456789abcdef01234567"
+# subdir = "skills/example-pack"
+
+packs = []
